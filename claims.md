@@ -44,6 +44,7 @@ Names are relative to the namespace `Walk`. The column File gives the module in 
 | Example 1.5, the decimals .857 and .735 | | | not formal. `make check` compares them |
 | Example 1.6 | `semigroup_needed` | Examples, Challenge | Lean weaker: some symmetric law with E\|X+X'\| < √2 E\|X\| exists. The fair sign and the value 1 are in the proof |
 | Related work, with the constant c = 1/5 | | | cited. The constant follows from the factors ¼ and 5/4 of Marcus and Rosiński and is not formal |
+| Related work, the growth for stable laws | | | not formal. Elementary, by scaling |
 | The numerical search | | | not formal |
 
 ## Section 2
