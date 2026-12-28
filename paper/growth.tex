@@ -1,0 +1,286 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,hmargin=1.05in,vmargin=.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The first absolute moment of a symmetric Levy process grows at least like the square root of time},pdfauthor={Shrish Premkrishna}}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{|#1|}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+
+\title[The first moment of a symmetric L\'evy process]{The first absolute moment of a symmetric L\'evy process\\ grows at least like the square root of time}
+\author{Shrish Premkrishna}
+\date{December 28, 2026}
+\subjclass[2020]{Primary 60G51; Secondary 60E07, 60E15, 68V20}
+\keywords{L\'evy process, compound Poisson law, absolute moment, negative definite function, subadditive function, Lean}
+
+\begin{document}
+\begin{abstract}
+Let $(Y_t)_{t>0}$ have independent stationary symmetric increments and $\E\abs{Y_1}<\infty$. We prove that $\E\abs{Y_t}/\sqrt t$ is strictly increasing in $t$ unless $Y$ is Gaussian, when it is constant. The same holds for $\E\abs{Y_t}^p/t^{p/2}$ with $1\le p<2$, and for the Euclidean norm in $\R^d$. For compound Poisson walks with a single jump size this is due to Kanter (1976) and Klass (1980) for $p=1$ and to Reeds (1980) for $0<p<2$. The proof cuts a Fourier integral along the levels of $\sqrt{\psi(s)}/s$, where $\psi$ is the characteristic exponent. Each level set is an additive semigroup, and one inequality for open additive semigroups of positive numbers suffices. The theorems, the corollary, the proposition and the two examples have been formally verified in Lean.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+For a random walk with variance $t$ at time $t$ the central limit theorem gives $\E\abs{Y_t}/\sqrt t\to\sqrt{2/\pi}$. Is the limit approached from below, and monotonically? For the continuous-time walk with jumps $\pm b$ at rate $\lambda$ the answer is known. With the modified Bessel functions $I_0$ and $I_1$ the quotient for $p=1$ is $b\sqrt\lambda\,e^{-\lambda}(I_0(\lambda)+I_1(\lambda))$, and by a lemma of Kanter~\cite[Lemma~4.5]{Kanter} from 1976 it does not decrease (see also Baricz and Pog\'any~\cite[Theorem~1(d)]{BaP}). Klass~\cite[Proposition~6]{Klass} proved in 1980 that it increases strictly, stated as the monotonicity of an integral, and used this for sharp lower bounds on $\E\abs{X_1+\dots+X_n}$. Reeds~\cite{Reeds} proved the growth of $\E\abs{Y_t}^p/t^{p/2}$ for all $0<p<2$, which Klass had conjectured. The proofs of Klass and Reeds use that $1-\cos bs$ is periodic. We prove the growth for all jump laws, and for all symmetric L\'evy processes, if $1\le p<2$. For $0<p<1$ our theorem does not contain that of Reeds, and we leave the case of several jump sizes open.
+
+We state the results for the laws of $Y_t$. A \emph{symmetric semigroup} on $\R^d$ is a family $(\mu_t)_{t>0}$ of probability measures with $\mu_s*\mu_t=\mu_{s+t}$, each invariant under $x\mapsto-x$. No continuity in $t$ is assumed. We write $Y_t$ for a random variable with law $\mu_t$. We call a law Gaussian also if it is a point mass.
+
+\begin{theorem}\label{thm:main}
+Let $(\mu_t)_{t>0}$ be a symmetric semigroup on $\R$, let $1\le p<2$, and let $\E\abs{Y_1}^p<\infty$. If $\mu_1$ is not Gaussian, then
+\[
+ t\longmapsto\frac{\E\abs{Y_t}^p}{t^{p/2}}\qquad(t>0)
+\]
+is strictly increasing. If $\mu_1$ is Gaussian, it is constant.
+\end{theorem}
+
+So equality at two different times holds only for the Gaussian. If $\E\abs{Y_1}^p$ is finite, then $\E\abs{Y_t}^p$ is finite for every $t>0$, as \eqref{eq:moment} will show. The case $p=1$ is the statement in the title. There is a simple bound in the other direction, which for $p=1$ and one jump size is also in Klass~\cite[(1.13)]{Klass}. Together they read as follows.
+
+\begin{theorem}\label{thm:bounds}
+Under the assumptions of Theorem~\ref{thm:main}, if $\mu_1$ is not Gaussian and $0<k<l$, then
+\[
+ \Big(\frac lk\Big)^{p/2}\E\abs{Y_k}^p<\E\abs{Y_l}^p<\frac lk\,\E\abs{Y_k}^p .
+\]
+\end{theorem}
+
+For $p=1$ every chord of the curve $\log t\mapsto\log\E\abs{Y_t}$ therefore has slope strictly between $\frac12$ and~$1$. Barndorff-Nielsen, Prause and Stelzer~\cite{BP,BS} studied this slope for the normal inverse Gaussian process, as an explanation of the exponents just above $\frac12$ that are seen in financial data.
+
+The basic example is the compound Poisson law. For a finite measure $\nu$ on $\R$ let $\Pi(\nu)=e^{-\nu(\R)}\sum_{n\ge0}\nu^{*n}/n!$.
+
+\begin{corollary}\label{cor:cp}
+Let $\nu$ be a finite symmetric measure on $\R$ with $\nu(\R\setminus\{0\})>0$ and $\int\abs x^pd\nu<\infty$, where $1\le p<2$. Then $(\Pi(t\nu))_{t>0}$ is a symmetric semigroup, and $t^{-p/2}\int\abs x^p\,d\Pi(t\nu)$ is strictly increasing in~$t$.
+\end{corollary}
+
+\begin{theorem}\label{thm:vector}
+Let $(\mu_t)_{t>0}$ be a symmetric semigroup on $\R^d$, let $1\le p<2$, and let $\E\norm{Y_1}^p<\infty$ for the Euclidean norm. If $\mu_1$ is not Gaussian, then $\E\norm{Y_t}^p/t^{p/2}$ is strictly increasing in~$t$.
+\end{theorem}
+
+Section~\ref{sec:norms} has a more general statement, for functions that are averages of $\abs{\text{additive function}}^p$. Neither the symmetry nor the semigroup can be left out.
+
+\begin{example}\label{ex:sym}
+Let $N_t$ be Poisson with mean $t$ and $Y_t=N_t-t$. These laws form a semigroup with mean zero. For $0<t\le1$ we have $\E\abs{Y_t}=2te^{-t}$ (see also~\cite[Remark~1.2]{MR}), so $\E\abs{Y_t}/\sqrt t$ is $\sqrt2\,e^{-1/2}=.857\dots$ at $t=\frac12$ and $2/e=.735\dots$ at $t=1$.
+\end{example}
+
+\begin{example}\label{ex:sign}
+Let $X,X'$ be independent fair signs. Then $\E\abs{X+X'}=1<\sqrt2=\sqrt2\,\E\abs X$.
+\end{example}
+
+\subsection*{Idea of the proof}
+Let $\E e^{isY_t}=e^{-t\psi(s)}$. For $p=1$ the formula $\frac\pi2\abs a=\int_0^\infty(1-\cos as)s^{-2}ds$ turns the claim into a statement on $\int_0^\infty(1-e^{-t\psi(s)})s^{-2}ds$. We cut the integral along the levels $q$ of $\sqrt{\psi(s)}/s$. It is well known that $\sqrt\psi$ is subadditive (see~\cite{JKLS} and Lemma~\ref{lem:exponent}), and so each set $\{s>0:\sqrt{\psi(s)}<qs\}$ is closed under addition. It remains to show that the Gaussian mass of the complement of an open additive semigroup grows when the semigroup is dilated. This is Lemma~\ref{lem:slice}. It rests on Lemma~\ref{lem:kernel}, a form of the trapezoidal rule.
+
+\subsection*{Related work}
+Marcus and Rosi\'nski~\cite{MR} bound $\E\norm X$ for an infinitely divisible $X$ in a Hilbert space above and below by multiples of one functional of its L\'evy measure. For symmetric laws without Gaussian part their bounds imply the inequality $\E\abs{Y_l}\ge c\sqrt{l/k}\,\E\abs{Y_k}$ with $c=\frac15$. For compound Poisson laws their functional is a function that Klass had introduced \cite[Remark~1.3]{MR}, and Klass~\cite[Theorem~7]{Klass} had bounded $\E\abs{X_1+\dots+X_T}$ above and below by multiples of it, for i.i.d.\ $X_i$ with mean zero and an independent Poisson variable $T$ with integer mean. Braverman, Mallows and Shepp~\cite{BMS} showed that among symmetric laws only the Gaussian has $\E\abs{X_1+\dots+X_n}=\sqrt{2n/\pi}$ for all~$n$; without symmetry this fails, by a recent example of Lara Benitez~\cite{LB}. The metric $\sqrt{\psi(s-s')}$ was used by Jacob, Knopova, Landwehr and Schilling~\cite{JKLS} to describe transition densities. We have not found the growth for more than one jump size in the literature.
+
+We do not know if $(\E\abs{X+Y})^2\ge(\E\abs X)^2+(\E\abs Y)^2$ for all independent symmetric compound Poisson variables $X$ and~$Y$. A numerical search in floating point, with integer jumps up to~$12$ at rates at most~$2$, found no counterexample.
+
+\section{The exponent}\label{sec:exponent}
+
+\begin{lemma}\label{lem:exponent}
+Let $(\mu_t)_{t>0}$ be a symmetric semigroup on $\R$. There is a continuous even function $\psi\ge0$ with $\int\cos(sx)\,d\mu_t(x)=e^{-t\psi(s)}$ for all $t>0$ and $s\in\R$, and
+\begin{equation}\label{eq:sub}
+ \sqrt{\psi(r+s)}\le\sqrt{\psi(r)}+\sqrt{\psi(s)}\qquad(r,s\in\R).
+\end{equation}
+The law $\mu_1$ is Gaussian if and only if $\psi(s)=\psi(1)s^2$ for all~$s$.
+\end{lemma}
+
+\begin{proof}
+Let $\varphi_t(s)=\int\cos(sx)\,d\mu_t(x)$. By symmetry this is the characteristic function, so $\varphi_{t+u}=\varphi_t\varphi_u$ and $\varphi_t=\varphi_{t/2}^2\ge0$.
+
+\emph{$\varphi_t$ has no zero.} From $1-\cos2u\le4(1-\cos u)$ we get $1-\varphi_t(2s)\le4(1-\varphi_t(s))$ for all~$t$. Suppose that $\varphi_t(s)=0$. Then $\varphi_{t/2^n}(s)=0$ for all~$n$. Choose $m$ with $c=\varphi_t(s/2^m)>0$, which is possible since $\varphi_t$ is continuous and $\varphi_t(0)=1$. Then
+\[
+ 1=1-\varphi_{t/2^n}(s)\le4^m\big(1-\varphi_{t/2^n}(s/2^m)\big)=4^m\big(1-c^{1/2^n}\big)\to0,
+\]
+a contradiction. So $g(t)=-\log\varphi_t(s)$ is finite, nonnegative and additive in $t>0$. Hence it is monotone and therefore linear. With $\psi=-\log\varphi_1$ this is the formula for $\varphi_t$, and $\psi$ is continuous, even and nonnegative.
+
+\emph{Subadditivity.} Since $1-\cos u=2\sin^2\frac u2$ and $\abs{\sin(u+v)}\le\abs{\sin u}+\abs{\sin v}$, we have for every $\varepsilon>0$
+\[
+ 1-\cos(u+v)\le(1+\varepsilon)(1-\cos u)+(1+\varepsilon^{-1})(1-\cos v).
+\]
+Integrate this with $u=rx$, $v=sx$ against $\mu_t$, divide by $t$ and let $t\to0$. As $(1-e^{-t\psi})/t\to\psi$, we get $\psi(r+s)\le(1+\varepsilon)\psi(r)+(1+\varepsilon^{-1})\psi(s)$ for all $\varepsilon>0$, which is~\eqref{eq:sub}.
+
+If $\mu_1$ is Gaussian, its mean is $0$ by symmetry, and $\psi$ is a multiple of $s^2$. The converse holds because the characteristic function determines the law.
+\end{proof}
+
+\section{Open additive semigroups}\label{sec:semigroups}
+
+Let $k(y)=(1-2y^2)e^{-y^2}=(ye^{-y^2})'$. Then $\int_0^\infty k=0$. In this section $A\subset(0,\infty)$ is open, not empty, and closed under addition, and $A\ne(0,\infty)$.
+
+\begin{lemma}\label{lem:shift}
+The number $x=\inf A$ is positive, and $a+x\in A$ for every $a\in A$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\inf A=0$, and let $y>0$. Choose $a\in A$ with $a<y$, then $\varepsilon>0$ with $(a-\varepsilon,a+\varepsilon)\subset A$, and then $s\in A$ with $s<\varepsilon$. For $m=\lfloor(y-a)/s\rfloor$ we have $y-ms\in[a,a+s)\subset A$, so $y=(y-ms)+ms\in A$. Thus $A=(0,\infty)$, a contradiction.
+
+Now let $a\in A$ with $(a-\varepsilon,a+\varepsilon)\subset A$. Choose $s\in A$ with $x\le s<x+\varepsilon$. Then $a-(s-x)\in A$, and adding $s$ gives $a+x\in A$.
+\end{proof}
+
+For $x>0$ we compare $k$ with the function
+\[
+ c_x(y)=-\frac{ye^{-y^2}}x+\frac{k(y)}2+\frac x8W(y),\qquad W(y)=(11-6y+4y^3)e^{-y^2}.
+\]
+
+\begin{lemma}\label{lem:cmp}
+\begin{enumerate}
+\item $k(y)<c_x(y)-c_x(y+x)$ for all $x,y>0$.
+\item $c_x(y)<0$ for $0<x\le y\le1/\sqrt2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) We have $k''(y)=(-6+24y^2-8y^4)e^{-y^2}$ and $-W'(y)=(6+22y-24y^2+8y^4)e^{-y^2}$. For $y>0$ this gives $-W'>\abs{k''}$. Indeed $-W'+k''=22ye^{-y^2}>0$, and $-W'-k''=f(y)e^{-y^2}$ with
+\[
+ f(y)=12+22y-48y^2+16y^4=16\big(y-\tfrac{11}{10}\big)^2\big(y^2+\tfrac{11}5y+\tfrac{63}{100}\big)+\tfrac{198}{125}y-\tfrac{123}{625}.
+\]
+This is positive for $y\ge\frac18$, and for $0<y<\frac18$ we have $f(y)>12-\frac{48}{64}>0$.
+
+Two integrations by parts give the error of the trapezoidal rule,
+\[
+ \frac1x\int_y^{y+x}k\,du-\frac{k(y)+k(y+x)}2=-\frac1{2x}\int_0^xs(x-s)\,k''(y+s)\,ds .
+\]
+As $s(x-s)\le x^2/4$, the right side is greater than $\frac x8\int_0^xW'(y+s)\,ds=-\frac x8(W(y)-W(y+x))$. Since $\int_y^{y+x}k=(y+x)e^{-(y+x)^2}-ye^{-y^2}$, this is~(i).
+
+(ii) Let $P=11-6y+4y^3$, which is positive. As $1-2y^2\ge0$ and $x\le y$,
+\[
+ xe^{y^2}c_x(y)=-y+\frac x2(1-2y^2)+\frac{x^2}8P\le y\Big(-\frac12-y^2+\frac{yP}8\Big)=y\Big(-\frac12+\frac{11y}8-\frac{7y^2}4+\frac{y^4}2\Big).
+\]
+Here $\frac{11}8y-\frac74y^2\le\frac{121}{448}<\frac{3}{10}$ and $\frac{y^4}2\le\frac18$, so the last bracket is negative.
+\end{proof}
+
+\begin{lemma}\label{lem:kernel}
+$\int_Ak(y)\,dy<0$.
+\end{lemma}
+
+\begin{proof}
+Let $x=\inf A$ and $G=\min(c_x,0)$. For all $y\ge x$
+\begin{equation}\label{eq:G}
+ k(y)<G(y)-G(y+x).
+\end{equation}
+If $c_x(y)\le0$, this follows from Lemma~\ref{lem:cmp}(i) and $G\le c_x$. If $c_x(y)>0$, then $y>1/\sqrt2$ by Lemma~\ref{lem:cmp}(ii), so $k(y)<0\le-G(y+x)$ and $G(y)=0$. The functions $k$ and $G$ are integrable. By Lemma~\ref{lem:shift} the set $A'=A+x$ is contained in $A$. Integrating~\eqref{eq:G} over $A$, which has positive measure,
+\[
+ \int_Ak<\int_AG-\int_{A'}G=\int_{A\setminus A'}G\le0.\qedhere
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:slice}
+Let $A$ be neither empty nor $(0,\infty)$, as above, and let $B=(0,\infty)\setminus A$. Then $r\int_Be^{-r^2s^2}ds$ is strictly increasing in $r>0$.
+\end{lemma}
+
+\begin{proof}
+Since $r\int_0^\infty e^{-r^2s^2}ds=\frac{\sqrt\pi}2$ does not depend on $r$, we show that $H(r)=r\int_Ae^{-r^2s^2}ds$ is strictly decreasing. Differentiating under the integral, $H'(r)=\int_Ak(rs)\,ds=\frac1r\int_{rA}k$. The set $rA$ is again an open additive semigroup, neither empty nor $(0,\infty)$, so $H'(r)<0$ by Lemma~\ref{lem:kernel}.
+\end{proof}
+
+\section{Proof of Theorems \ref{thm:main} and \ref{thm:bounds}}\label{sec:proof}
+
+Let $\psi$ be as in Lemma~\ref{lem:exponent}. For $0<p<2$ let $C_p=\int_0^\infty(1-\cos s)s^{-1-p}ds$, which is finite and positive. The substitution $s\mapsto s/\abs a$ gives $C_p\abs a^p=\int_0^\infty(1-\cos as)s^{-1-p}ds$, and by Tonelli's theorem
+\begin{equation}\label{eq:moment}
+ C_p\,\E\abs{Y_t}^p=M_p(\psi,t),\qquad M_p(\psi,t)=\int_0^\infty\frac{1-e^{-t\psi(s)}}{s^{1+p}}\,ds .
+\end{equation}
+By Bernoulli's inequality $1-e^{-lu}\le\frac lk(1-e^{-ku})$ for $u\ge0$ and $0<k<l$, strictly for $u>0$. So if $M_p(\psi,1)$ is finite, then $M_p(\psi,t)$ is finite for all~$t$, and if also $\psi\not\equiv0$, then $M_p(\psi,l)<\frac lkM_p(\psi,k)$. This is the upper bound in Theorem~\ref{thm:bounds}. The lower bound is the same statement as the first part of Theorem~\ref{thm:main}, which we now prove. We only use that $\psi\ge0$ is continuous and even, satisfies~\eqref{eq:sub}, and is not a multiple of~$s^2$.
+
+\subsection*{The case $p=1$}
+For $q>0$ let $A_q=\{s>0:\sqrt{\psi(s)}<qs\}$ and $B_q=(0,\infty)\setminus A_q$. The set $A_q$ is open, and by~\eqref{eq:sub} it is closed under addition. Since
+\[
+ \frac{1-e^{-t\psi(s)}}{\sqrt t\,s^2}=\int_0^{\sqrt{\psi(s)}/s}2\sqrt t\,q\,e^{-tq^2s^2}dq ,
+\]
+Tonelli's theorem gives
+\begin{equation}\label{eq:slabs}
+ \frac{M_1(\psi,t)}{\sqrt t}=\int_0^\infty2\bigg(\sqrt t\,q\int_{B_q}e^{-tq^2s^2}ds\bigg)dq .
+\end{equation}
+The inner bracket is the quantity of Lemma~\ref{lem:slice} at $r=\sqrt t\,q$. It is strictly increasing in~$t$ if $A_q$ is neither empty nor $(0,\infty)$, and constant otherwise. So the left side is nondecreasing in~$t$, and since it is finite, it is strictly increasing if the first case occurs for a set of $q$ of positive measure. As $\psi$ is not a multiple of $s^2$, there are $a,b>0$ with $\sqrt{\psi(a)}/a<\sqrt{\psi(b)}/b$. For all $q$ between these two numbers $a\in A_q$ and $b\notin A_q$.
+
+\subsection*{The case $1<p<2$}
+Let $\beta=\frac{p-1}2>0$. For $s,t>0$ the gamma integral gives $\Gamma(\beta)(ts^2)^{-\beta}=\int_0^\infty\sigma^{\beta-1}e^{-\sigma ts^2}d\sigma$. We multiply this by $t^{-1/2}(1-e^{-t\psi(s)})s^{-2}$ and integrate over~$s$. On the left the powers combine to $t^{-p/2}$ and $s^{-1-p}$, so
+\[
+ \Gamma(\beta)\,\frac{M_p(\psi,t)}{t^{p/2}}=\int_0^\infty\sigma^{\beta-1}D_\sigma(t)\,d\sigma,\qquad
+ D_\sigma(t)=\frac1{\sqrt t}\int_0^\infty\frac{e^{-t\sigma s^2}-e^{-t(\psi(s)+\sigma s^2)}}{s^2}\,ds .
+\]
+Here $D_\sigma(t)=t^{-1/2}M_1(\psi+\sigma s^2,t)-t^{-1/2}M_1(\sigma s^2,t)$. The second term is finite and does not depend on~$t$. The function $\psi+\sigma s^2$ is continuous and even and not a multiple of $s^2$, and its square root is subadditive by the triangle inequality in $\R^2$. Since $M_1(\psi,t)\le M_p(\psi,t)+1<\infty$, all terms are finite. By the case $p=1$ each $D_\sigma$ is strictly increasing, and so is the integral.
+
+\subsection*{The Gaussian case}
+If $\mu_1$ is Gaussian, then $\psi(s)=\psi(1)s^2$, so $Y_t$ has the law of $\sqrt t\,Y_1$. This completes the proofs. \qed
+
+\subsection*{Proof of Corollary \ref{cor:cp}}
+The characteristic function of $\Pi(t\nu)$ is $e^{-t\psi(s)}$ with $\psi(s)=\int(1-\cos sx)\,d\nu(x)$. This gives the semigroup property and the symmetry. By~\eqref{eq:moment}, the inequality $1-e^{-u}\le u$ and Tonelli's theorem, $C_p\int\abs x^pd\Pi(\nu)\le\int_0^\infty\psi(s)s^{-1-p}ds=C_p\int\abs x^pd\nu<\infty$. If $\Pi(\nu)$ were Gaussian, then $\psi(s)=\psi(1)s^2$. As $\psi\le2\nu(\R)$, this forces $\psi=0$. Then $C_1\int\abs xd\nu=\int_0^\infty\psi(s)s^{-2}ds=0$, against $\nu(\R\setminus\{0\})>0$. \qed
+
+\section{Norms}\label{sec:norms}
+
+Let $E$ be an abelian group with a $\sigma$-algebra for which addition and negation are measurable, for example $\R^d$. Symmetric semigroups on $E$ are defined as before.
+
+\begin{proposition}\label{prop:family}
+Let $(\mu_t)$ be a symmetric semigroup on $E$ and $1\le p<2$. Let $\rho$ be an s-finite measure on a measurable space $\Omega$, let $f_\omega:E\to\R$ be additive for each $\omega\in\Omega$, with $f_\omega(x)$ jointly measurable, and let $N\ge0$ satisfy
+\[
+ N(x)^p=\int_\Omega\abs{f_\omega(x)}^pd\rho(\omega)\qquad(x\in E).
+\]
+Suppose that $\E N(Y_1)^p<\infty$. Then $\E N(Y_t)^p/t^{p/2}$ is strictly increasing in~$t$, unless $f_\omega(Y_1)$ is Gaussian for $\rho$-almost every~$\omega$.
+\end{proposition}
+
+\begin{proof}
+For each $\omega$ the laws of $f_\omega(Y_t)$ form a symmetric semigroup on~$\R$. By Tonelli's theorem $\E N(Y_t)^p=\int\E\abs{f_\omega(Y_t)}^pd\rho(\omega)$. For almost all $\omega$ the integrand is finite, and Theorem~\ref{thm:main} applies to it. After division by $t^{p/2}$ it increases strictly if $f_\omega(Y_1)$ is not Gaussian, and it is constant for the other~$\omega$. The set of the latter is measurable, since the exponent $\psi_\omega(s)$ of $f_\omega(Y_t)$ is measurable in $\omega$ and continuous in~$s$. The integral is finite for all~$t$, since $M_p(\psi,t)\le\max(1,t)\,M_p(\psi,1)$ in~\eqref{eq:moment}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:vector}]
+Let $g$ be a standard Gaussian vector in $\R^d$. Then $\langle g,x\rangle$ has the law of $\norm x\,g_1$, so $\norm x^p=c^p\,\E\abs{\langle g,x\rangle}^p$ with a constant $c>0$. We apply Proposition~\ref{prop:family} to $f_g(x)=c\langle g,x\rangle$. It remains to show that $\mu_1$ is Gaussian if $\langle g,Y_1\rangle$ is Gaussian for almost every~$g$. By Lemma~\ref{lem:exponent} the set of these $g$ is given by the equations $\psi_g(s)=\psi_g(1)s^2$, where $\psi_g(s)=-\log\E\cos(s\langle g,Y_1\rangle)$ is continuous in~$g$. So the set is closed. It is also dense, hence it is all of $\R^d$. A law all of whose one-dimensional projections are Gaussian is Gaussian.
+\end{proof}
+
+\section{The formal proof}\label{sec:lean}
+
+Theorems~\ref{thm:main}, \ref{thm:bounds} and~\ref{thm:vector}, Corollary~\ref{cor:cp}, Proposition~\ref{prop:family} and both examples have been proven in Lean~4~\cite{Lean} (version 4.37.0-rc2) with the library mathlib~\cite{mathlib} (commit \texttt{0c200c9b54}). The files are at \url{https://github.com/ShrishPremkrishna/convolution-semigroup-growth}. The Lean proofs follow the text. They use only the standard axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The file \code{Challenge.lean} states ten of the theorems with mathlib alone. Two proof checkers independent of Lean's kernel, con-leche and nanoda, accepted these ten with everything they use, and the first also matched them with the statements of \code{Challenge.lean}.
+
+Not formal are the decimal values in Example~\ref{ex:sym}, the constant $c=\frac15$ under Related work, the numerical search and the statements about the work of others. The names are:
+
+\begin{center}\footnotesize
+\begin{tabular}{ll}
+\toprule
+Statement & Lean, in the namespace \code{Walk}\\
+\midrule
+Symmetric semigroup & \code{IsSymmSemigroup}\\
+Theorem~\ref{thm:main} & \code{strictMonoOn_moment}, \code{moment_of_isGaussian}\\
+\quad its case $p=1$; equality at two times & \code{strictMonoOn_first_moment}; \code{moment_eq_iff}\\
+Theorem~\ref{thm:bounds} & \code{moment_bounds}\\
+Corollary~\ref{cor:cp}, semigroup; growth & \code{isSymmSemigroup_compoundPoisson}; \code{strictMonoOn_compoundPoisson}\\
+Theorem~\ref{thm:vector}; Proposition~\ref{prop:family} & \code{strictMonoOn_moment_norm}; \code{strictMonoOn_moment_of_family}\\
+Examples~\ref{ex:sym}, \ref{ex:sign} & \code{symmetry_needed}, \code{integral_abs_centredPoisson}; \code{semigroup_needed}\\
+Lemma~\ref{lem:exponent} & \code{cf_eq_exp}, \code{continuous_expo}, \code{expo_nonneg}, \code{expo_neg}\\
+ & \code{sqrt_expo_add_le}, \code{isGaussian_iff}\\
+Finite moments at all times & \code{lintegral_ne_top}\\
+Lemma~\ref{lem:shift} (existence of $x$) & \code{semigroup_inf}\\
+Lemma~\ref{lem:cmp} & \code{cmp_step}, \code{cmp_neg}\\
+Lemmas~\ref{lem:kernel}; \ref{lem:slice} & \code{integral_ker_neg}; \code{slice_lt}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{Note on AI assistance}
+AI systems found the proof, wrote the Lean formalization, searched the literature and wrote this paper (Anthropic Claude). No person has checked the arguments. The literature search of 28 December 2026 covered arXiv, OpenAlex, Crossref, Google Scholar, Zenodo, Hexagon, the AIRR catalogue, GitHub, the general web, and the citation lists of~\cite{Klass} and~\cite{Kanter}, mostly in English. Books were searched only by words, through Google Books and the Internet Archive: Sato; Feller, volume~II; Petrov (1975); Zolotarev on stable laws; Samorodnitsky and Taqqu; Kwapie\'n and Woyczy\'nski; Ledoux and Talagrand; de la Pe\~na and Gin\'e; Braverman; and Applebaum. We read only passages shown there, and no book as a whole. The books of Bertoin and Linde, Petrov's of 1995 and \emph{Peacocks and Associated Martingales} could not be searched. The search was not exhaustive.
+
+\begin{thebibliography}{99}\small
+\bibitem{BaP} \'A. Baricz and T. K. Pog\'any, On a sum of modified Bessel functions, \emph{Mediterr. J. Math.} 11 (2014), 349--360, \href{https://arxiv.org/abs/1301.5429}{arXiv:1301.5429}.
+\bibitem{BP} O. E. Barndorff-Nielsen and K. Prause, Apparent scaling, \emph{Finance Stoch.} 5 (2001), 103--113.
+\bibitem{BS} O. E. Barndorff-Nielsen and R. Stelzer, Absolute moments of generalized hyperbolic distributions and approximate scaling of normal inverse Gaussian L\'evy processes, \emph{Scand. J. Statist.} 32 (2005), 617--637.
+\bibitem{BMS} M. Sh. Braverman, C. L. Mallows and L. A. Shepp, Characterization of probability law by absolute moments of its partial sums, \emph{Teor. Veroyatn. Primen.} 40 (1995), 270--285 (in Russian), \href{https://doi.org/10.1137/1140027}{doi:10.1137/1140027}.
+\bibitem{JKLS} N. Jacob, V. Knopova, S. Landwehr and R. L. Schilling, A geometric interpretation of the transition density of a symmetric L\'evy process, \emph{Sci. China Math.} 55 (2012), \href{https://arxiv.org/abs/1105.5016}{arXiv:1105.5016}.
+\bibitem{Kanter} M. Kanter, Probability inequalities for convex sets and multidimensional concentration functions, \emph{J. Multivariate Anal.} 6 (1976), 222--236.
+\bibitem{Klass} M. J. Klass, Precision bounds for the relative error in the approximation of $E|S_n|$ and extensions, \emph{Ann. Probab.} 8 (1980), 350--367.
+\bibitem{LB} J. A. Lara Benitez, First absolute moments of partial sums do not characterize the Gaussian law, \href{https://arxiv.org/abs/2612.20988}{arXiv:2612.20988} (2026).
+\bibitem{MR} M. B. Marcus and J. Rosi\'nski, $L^1$-norm of infinitely divisible random vectors and certain stochastic integrals, \emph{Electron. Comm. Probab.} 6 (2001), 15--29.
+\bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
+\bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{Reeds} J. Reeds, Monotonicity of an integral of M. Klass, \emph{Ann. Probab.} 8 (1980), 368--371.
+\end{thebibliography}
+\end{document}

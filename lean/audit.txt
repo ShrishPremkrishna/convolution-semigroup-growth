@@ -1,0 +1,110 @@
+structure Walk.IsSymmSemigroup.{u_1} {E : Type u_1} [AddCommGroup E] [MeasurableSpace E]
+  (μ : ℝ → MeasureTheory.Measure E) : Prop
+number of parameters: 4
+fields:
+  Walk.IsSymmSemigroup.prob : ∀ (t : ℝ), 0 < t → MeasureTheory.IsProbabilityMeasure (μ t)
+  Walk.IsSymmSemigroup.conv : ∀ (s t : ℝ), 0 < s → 0 < t → (μ s).conv (μ t) = μ (s + t)
+  Walk.IsSymmSemigroup.symm : ∀ (t : ℝ), 0 < t → MeasureTheory.Measure.map (fun (x : E) => -x) (μ t) = μ t
+constructor:
+  Walk.IsSymmSemigroup.mk.{u_1} {E : Type u_1} [AddCommGroup E] [MeasurableSpace E] {μ : ℝ → MeasureTheory.Measure E}
+    (prob : ∀ (t : ℝ), 0 < t → MeasureTheory.IsProbabilityMeasure (μ t))
+    (conv : ∀ (s t : ℝ), 0 < s → 0 < t → (μ s).conv (μ t) = μ (s + t))
+    (symm : ∀ (t : ℝ), 0 < t → MeasureTheory.Measure.map (fun (x : E) => -x) (μ t) = μ t) : Walk.IsSymmSemigroup μ
+def Walk.convPow : MeasureTheory.Measure ℝ → ℕ → MeasureTheory.Measure ℝ :=
+fun (ν : MeasureTheory.Measure ℝ) (x : ℕ) => Nat.brecOn x (Walk.convPow._f ν)
+def Walk.compoundPoisson : MeasureTheory.Measure ℝ → MeasureTheory.Measure ℝ :=
+fun (ν : MeasureTheory.Measure ℝ) =>
+  MeasureTheory.Measure.sum fun (n : ℕ) =>
+    ENNReal.ofReal (Real.exp (-ν.real Set.univ) / ↑n.factorial) • Walk.convPow ν n
+@Walk.integral_ker_neg : ∀ {A : Set ℝ},
+  IsOpen A → A ⊆ Set.Ioi 0 → A.Nonempty → (∀ a ∈ A, ∀ b ∈ A, a + b ∈ A) → A ≠ Set.Ioi 0 → ∫ (y : ℝ) in A, Walk.ker y < 0
+@Walk.strictMonoOn_first_moment : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    MeasureTheory.Integrable (fun (x : ℝ) => x) (μ 1) →
+      ¬ProbabilityTheory.IsGaussian (μ 1) → StrictMonoOn (fun (t : ℝ) => (∫ (x : ℝ), |x| ∂μ t) / √t) (Set.Ioi 0)
+'Walk.strictMonoOn_first_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.strictMonoOn_moment : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    ∀ {p : ℝ},
+      1 ≤ p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : ℝ) => |x| ^ p) (μ 1) →
+            ¬ProbabilityTheory.IsGaussian (μ 1) →
+              StrictMonoOn (fun (t : ℝ) => (∫ (x : ℝ), |x| ^ p ∂μ t) / t ^ (p / 2)) (Set.Ioi 0)
+'Walk.strictMonoOn_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.moment_eq_iff : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    ∀ {p : ℝ},
+      1 ≤ p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : ℝ) => |x| ^ p) (μ 1) →
+            ∀ {k l : ℝ},
+              0 < k →
+                k < l →
+                  ((∫ (x : ℝ), |x| ^ p ∂μ k) / k ^ (p / 2) = (∫ (x : ℝ), |x| ^ p ∂μ l) / l ^ (p / 2) ↔
+                    ProbabilityTheory.IsGaussian (μ 1))
+'Walk.moment_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.moment_bounds : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    ∀ {p : ℝ},
+      1 ≤ p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : ℝ) => |x| ^ p) (μ 1) →
+            ¬ProbabilityTheory.IsGaussian (μ 1) →
+              ∀ {k l : ℝ},
+                0 < k →
+                  k < l →
+                    (l / k) ^ (p / 2) * ∫ (x : ℝ), |x| ^ p ∂μ k < ∫ (x : ℝ), |x| ^ p ∂μ l ∧
+                      ∫ (x : ℝ), |x| ^ p ∂μ l < l / k * ∫ (x : ℝ), |x| ^ p ∂μ k
+'Walk.moment_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.strictMonoOn_moment_norm : ∀ {E : Type u_1} [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [inst_3 : MeasurableSpace E] [BorelSpace E] {μ : ℝ → MeasureTheory.Measure E},
+  Walk.IsSymmSemigroup μ →
+    ∀ {p : ℝ},
+      1 ≤ p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : E) => ‖x‖ ^ p) (μ 1) →
+            ¬ProbabilityTheory.IsGaussian (μ 1) →
+              StrictMonoOn (fun (t : ℝ) => (∫ (x : E), ‖x‖ ^ p ∂μ t) / t ^ (p / 2)) (Set.Ioi 0)
+'Walk.strictMonoOn_moment_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.strictMonoOn_moment_of_family : ∀ {E : Type u_1} {Ω : Type u_2} [inst : AddCommGroup E]
+  [inst_1 : MeasurableSpace E] [MeasurableAdd₂ E] [MeasurableNeg E] [inst_4 : MeasurableSpace Ω]
+  {μ : ℝ → MeasureTheory.Measure E},
+  Walk.IsSymmSemigroup μ →
+    ∀ {ρ : MeasureTheory.Measure Ω} [MeasureTheory.SFinite ρ] (f : Ω → E →+ ℝ),
+      (Measurable fun (z : Ω × E) => (f z.1) z.2) →
+        ∀ {p : ℝ},
+          1 ≤ p →
+            p < 2 →
+              ∀ {N : E → ℝ},
+                (∀ (x : E), 0 ≤ N x) →
+                  (∀ (x : E), ENNReal.ofReal (N x ^ p) = ∫⁻ (ω : Ω), ENNReal.ofReal (|(f ω) x| ^ p) ∂ρ) →
+                    MeasureTheory.Integrable (fun (x : E) => N x ^ p) (μ 1) →
+                      (¬∀ᵐ (ω : Ω) ∂ρ, ProbabilityTheory.IsGaussian (MeasureTheory.Measure.map (⇑(f ω)) (μ 1))) →
+                        StrictMonoOn (fun (t : ℝ) => (∫ (x : E), N x ^ p ∂μ t) / t ^ (p / 2)) (Set.Ioi 0)
+'Walk.strictMonoOn_moment_of_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.isSymmSemigroup_compoundPoisson : ∀ {ν : MeasureTheory.Measure ℝ} [MeasureTheory.IsFiniteMeasure ν],
+  MeasureTheory.Measure.map (fun (x : ℝ) => -x) ν = ν →
+    Walk.IsSymmSemigroup fun (t : ℝ) => Walk.compoundPoisson (ENNReal.ofReal t • ν)
+'Walk.isSymmSemigroup_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.strictMonoOn_compoundPoisson : ∀ {ν : MeasureTheory.Measure ℝ} [MeasureTheory.IsFiniteMeasure ν] {p : ℝ},
+  MeasureTheory.Measure.map (fun (x : ℝ) => -x) ν = ν →
+    ν {0}ᶜ ≠ 0 →
+      1 ≤ p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : ℝ) => |x| ^ p) ν →
+            StrictMonoOn
+              (fun (t : ℝ) => (∫ (x : ℝ), |x| ^ p ∂Walk.compoundPoisson (ENNReal.ofReal t • ν)) / t ^ (p / 2))
+              (Set.Ioi 0)
+'Walk.strictMonoOn_compoundPoisson' depends on axioms: [propext, Classical.choice, Quot.sound]
+Walk.symmetry_needed : ∃ (μ : ℝ → MeasureTheory.Measure ℝ),
+  (∀ (t : ℝ), 0 < t → MeasureTheory.IsProbabilityMeasure (μ t)) ∧
+    (∀ (s t : ℝ), 0 < s → 0 < t → (μ s).conv (μ t) = μ (s + t)) ∧
+      (∀ (t : ℝ), 0 < t → MeasureTheory.Integrable (fun (x : ℝ) => x) (μ t) ∧ ∫ (x : ℝ), x ∂μ t = 0) ∧
+        (∫ (x : ℝ), |x| ∂μ 1) / √1 < (∫ (x : ℝ), |x| ∂μ (1 / 2)) / √(1 / 2)
+'Walk.symmetry_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Walk.semigroup_needed : ∃ (μ : MeasureTheory.Measure ℝ),
+  MeasureTheory.IsProbabilityMeasure μ ∧
+    MeasureTheory.Measure.map (fun (x : ℝ) => -x) μ = μ ∧ ∫ (x : ℝ), |x| ∂μ.conv μ < √2 * ∫ (x : ℝ), |x| ∂μ
+'Walk.semigroup_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Walk.integral_ker_neg' depends on axioms: [propext, Classical.choice, Quot.sound]

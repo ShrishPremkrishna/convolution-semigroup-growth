@@ -1,0 +1,4 @@
+16 files, 0 already built
+10 of 16 files, 61 s
+built 16 files in 86 s; their times add up to 86 s; slowest: Walk/Semigroup 13, Walk/Kernel 12, Walk/Examples 7, Walk/Mix 7, Walk/Slice 5
+OK: no errors, no warnings, standard axioms
