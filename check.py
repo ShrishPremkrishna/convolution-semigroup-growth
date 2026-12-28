@@ -44,7 +44,7 @@ def names():
         assert declared(name, every), name
     assert paper <= index, paper-index
     challenge = set(re.findall(r"^theorem (\w+)", (root/"lean/Challenge.lean").read_text(), re.M))
-    assert len(challenge) == 10 and challenge <= index
+    assert len(challenge) == 14 and challenge <= index
     print(count, "names of the claim index and", len(paper), "names of the paper found in the Lean files.")
 
 
@@ -62,8 +62,12 @@ def mean(rates, t, n=400):
 
 
 def numbers():
-    for x in (.05, .3, 1, 2.5, 7):  # Section 1, one jump size
-        assert abs(mean({1: 1.}, x)-x*exp(-x)*(bessel(0, x)+bessel(1, x))) < 1e-12
+    for t in (.05, .3, 1, 2.5, 7):  # Section 1, one jump size at rate 1: E|Y_t|/sqrt(t)
+        assert abs(mean({1: 1.}, t)/sqrt(t)-sqrt(t)*exp(-t)*(bessel(0, t)+bessel(1, t))) < 1e-12
+    poisson = [exp(-1.5)*1.5**n/factorial(n) for n in range(60)]  # the same at t = 3 from two Poisson variables of mean 3/2
+    direct = sum(a*b*abs(i-j) for i, a in enumerate(poisson) for j, b in enumerate(poisson))
+    assert abs(direct-mean({1: 1.}, 3)) < 1e-12 and abs(direct-1.3195) < 1e-4
+    assert abs(min(2*sqrt(n*(n+1))/(2*n+1) for n in range(1, 1000))-2*sqrt(2)/3) < 1e-12  # (1.2)
     assert abs(sqrt(2)*exp(-.5)-.8577) < 1e-4 and abs(2/exp(1)-.7357) < 1e-4  # Example 1.5
     for t in (.1, .5, 1):
         assert abs(sum(exp(-t)*t**n/factorial(n)*abs(n-t) for n in range(60))-2*t*exp(-t)) < 1e-12
@@ -74,6 +78,7 @@ def numbers():
         l = k*rng.uniform(1.2, 3)
         a, b = mean(rates, k), mean(rates, l)
         assert sqrt(l/k)*a < b < l/k*a, (rates, k, l)
+        assert all(mean(rates, n*n*k) >= n*a for n in (2, 3))  # (1.1) for p = 1
 
     def product(*factors):
         out = [Q(1)]

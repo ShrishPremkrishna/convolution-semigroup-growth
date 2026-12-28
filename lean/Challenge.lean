@@ -59,4 +59,16 @@ theorem symmetry_needed : ∃ μ : ℝ → Measure ℝ, (∀ t, 0 < t → IsProb
 
 theorem semigroup_needed : ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ.map (fun x => -x) = μ ∧ ∫ x, |x| ∂(μ ∗ μ) < √2 * ∫ x, |x| ∂μ := sorry
 
+theorem moment_nat_sq {μ : ℝ → Measure ℝ} (h : IsSymmSemigroup μ) {p : ℝ} (h0 : 0 < p) (h2 : p < 2) (hi : Integrable (fun x => |x| ^ p) (μ 1))
+    {n : ℕ} (hn : 0 < n) {t : ℝ} (ht : 0 < t) : (n : ℝ) ^ p * ∫ x, |x| ^ p ∂μ t ≤ ∫ x, |x| ^ p ∂μ (n ^ 2 * t) := sorry
+
+theorem concaveOn_moment {μ : ℝ → Measure ℝ} (h : IsSymmSemigroup μ) {p : ℝ} (h0 : 0 < p) (h2 : p < 2) (hi : Integrable (fun x => |x| ^ p) (μ 1)) :
+    ConcaveOn ℝ (Ioi 0) fun t => ∫ x, |x| ^ p ∂μ t := sorry
+
+theorem first_moment_ge {μ : ℝ → Measure ℝ} (h : IsSymmSemigroup μ) (hi : Integrable (fun x => x) (μ 1)) {k l : ℝ} (hk : 0 < k) (hkl : k ≤ l) :
+    2 * √2 / 3 * √(l / k) * ∫ x, |x| ∂μ k ≤ ∫ x, |x| ∂μ l := sorry
+
+theorem monotoneOn_moment_of_antitoneOn {μ : ℝ → Measure ℝ} (h : IsSymmSemigroup μ) {p : ℝ} (h0 : 0 < p) (h2 : p < 2) (hi : Integrable (fun x => |x| ^ p) (μ 1))
+    (ha : AntitoneOn (fun s => -log (∫ x, cos (s * x) ∂μ 1) / s ^ 2) (Ioi 0)) : MonotoneOn (fun t => (∫ x, |x| ^ p ∂μ t) / t ^ (p / 2)) (Ioi 0) := sorry
+
 end Walk

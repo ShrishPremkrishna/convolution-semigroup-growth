@@ -1,9 +1,9 @@
 export: 0.5 GB
-con-leche: stats: phases: parse 2.3s (index 0.0s), check 27.0s
-con-leche: stats: check pool: 27.096s wall, 2 workers, 59260 records, busy 54.114s (99.8%); tail 0.033s after the last start, 2 busy then, 0.034s worker-time in it (51.4%)
-con-leche: stats: phases: parse 29.9s (index 0.0s), check 7.0s
-con-leche: stats: check pool: 7.078s wall, 2 workers, 32743 records, busy 14.107s (99.6%); tail 0.068s after the last start, 2 busy then, 0.117s worker-time in it (86.1%)
-con-leche: accepted 32743 declarations, 10 axioms justified by the solution .out/second/all.ndjson (59260 declarations accepted) (--verified)
+con-leche: stats: phases: parse 2.4s (index 0.2s), check 39.0s
+con-leche: stats: check (one worker): 39.040s wall, 1 worker, 59277 records, busy 39.003s (99.9%)
+con-leche: stats: phases: parse 42.0s (index 0.1s), check 11.1s
+con-leche: stats: check (one worker): 11.187s wall, 1 worker, 32749 records, busy 11.164s (99.7%)
+con-leche: accepted 32749 declarations, 14 axioms justified by the solution .out/second/all.ndjson (59277 declarations accepted) (--verified)
 con-leche: theorem Walk.strictMonoOn_first_moment justified by the solution
 con-leche: theorem Walk.strictMonoOn_moment justified by the solution
 con-leche: theorem Walk.moment_eq_iff justified by the solution
@@ -14,6 +14,10 @@ con-leche: theorem Walk.isSymmSemigroup_compoundPoisson justified by the solutio
 con-leche: theorem Walk.strictMonoOn_compoundPoisson justified by the solution
 con-leche: theorem Walk.symmetry_needed justified by the solution
 con-leche: theorem Walk.semigroup_needed justified by the solution
+con-leche: theorem Walk.moment_nat_sq justified by the solution
+con-leche: theorem Walk.concaveOn_moment justified by the solution
+con-leche: theorem Walk.first_moment_ge justified by the solution
+con-leche: theorem Walk.monotoneOn_moment_of_antitoneOn justified by the solution
 nanoda accepts
-control refused: con-leche: invalid: axiom Walk.strictMonoOn_moment is not justified by the solution: the solution's Walk.strictMonoOn_moment has another type [at axiom Walk.strictMonoOn_moment, fold position 32729] (--trusted) t=34.1s
-OK: both kernels accept, and these are the statements of Challenge.lean: Walk.strictMonoOn_first_moment Walk.strictMonoOn_moment Walk.moment_eq_iff Walk.moment_bounds Walk.strictMonoOn_moment_norm Walk.strictMonoOn_moment_of_family Walk.isSymmSemigroup_compoundPoisson Walk.strictMonoOn_compoundPoisson Walk.symmetry_needed Walk.semigroup_needed
+control refused: con-leche: invalid: axiom Walk.strictMonoOn_moment is not justified by the solution: the solution's Walk.strictMonoOn_moment has another type [at axiom Walk.strictMonoOn_moment, fold position 32729] (--trusted) t=53.8s
+OK: both kernels accept, and these are the statements of Challenge.lean: Walk.strictMonoOn_first_moment Walk.strictMonoOn_moment Walk.moment_eq_iff Walk.moment_bounds Walk.strictMonoOn_moment_norm Walk.strictMonoOn_moment_of_family Walk.isSymmSemigroup_compoundPoisson Walk.strictMonoOn_compoundPoisson Walk.symmetry_needed Walk.semigroup_needed Walk.moment_nat_sq Walk.concaveOn_moment Walk.first_moment_ge Walk.monotoneOn_moment_of_antitoneOn

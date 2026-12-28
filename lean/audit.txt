@@ -107,4 +107,43 @@ Walk.semigroup_needed : ∃ (μ : MeasureTheory.Measure ℝ),
   MeasureTheory.IsProbabilityMeasure μ ∧
     MeasureTheory.Measure.map (fun (x : ℝ) => -x) μ = μ ∧ ∫ (x : ℝ), |x| ∂μ.conv μ < √2 * ∫ (x : ℝ), |x| ∂μ
 'Walk.semigroup_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.moment_nat_sq : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    ∀ {p : ℝ},
+      0 < p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : ℝ) => |x| ^ p) (μ 1) →
+            ∀ {n : ℕ}, 0 < n → ∀ {t : ℝ}, 0 < t → ↑n ^ p * ∫ (x : ℝ), |x| ^ p ∂μ t ≤ ∫ (x : ℝ), |x| ^ p ∂μ (↑n ^ 2 * t)
+'Walk.moment_nat_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.concaveOn_moment : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    ∀ {p : ℝ},
+      0 < p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : ℝ) => |x| ^ p) (μ 1) →
+            ConcaveOn ℝ (Set.Ioi 0) fun (t : ℝ) => ∫ (x : ℝ), |x| ^ p ∂μ t
+'Walk.concaveOn_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.first_moment_ge : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    MeasureTheory.Integrable (fun (x : ℝ) => x) (μ 1) →
+      ∀ {k l : ℝ}, 0 < k → k ≤ l → 2 * √2 / 3 * √(l / k) * ∫ (x : ℝ), |x| ∂μ k ≤ ∫ (x : ℝ), |x| ∂μ l
+'Walk.first_moment_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.monotoneOn_moment_of_antitoneOn : ∀ {μ : ℝ → MeasureTheory.Measure ℝ},
+  Walk.IsSymmSemigroup μ →
+    ∀ {p : ℝ},
+      0 < p →
+        p < 2 →
+          MeasureTheory.Integrable (fun (x : ℝ) => |x| ^ p) (μ 1) →
+            AntitoneOn (fun (s : ℝ) => -Real.log (∫ (x : ℝ), Real.cos (s * x) ∂μ 1) / s ^ 2) (Set.Ioi 0) →
+              MonotoneOn (fun (t : ℝ) => (∫ (x : ℝ), |x| ^ p ∂μ t) / t ^ (p / 2)) (Set.Ioi 0)
+'Walk.monotoneOn_moment_of_antitoneOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.sqrt_growth_of_concaveOn : ∀ {f : ℝ → ℝ},
+  ConcaveOn ℝ (Set.Ioi 0) f →
+    (∀ (t : ℝ), 0 < t → 0 ≤ f t) →
+      (∀ (n : ℕ), 0 < n → ∀ (t : ℝ), 0 < t → ↑n * f t ≤ f (↑n ^ 2 * t)) →
+        ∀ {k l : ℝ}, 0 < k → k ≤ l → 2 * √2 / 3 * √(l / k) * f k ≤ f l
+'Walk.sqrt_growth_of_concaveOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Walk.antitoneOn_normalInverseGaussian : ∀ {α δ : ℝ},
+  0 ≤ α → 0 ≤ δ → AntitoneOn (fun (s : ℝ) => δ * (√(α ^ 2 + s ^ 2) - α) / s ^ 2) (Set.Ioi 0)
+'Walk.antitoneOn_normalInverseGaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Walk.integral_ker_neg' depends on axioms: [propext, Classical.choice, Quot.sound]

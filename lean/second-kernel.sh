@@ -6,7 +6,7 @@ cd "$(dirname "$0")" || exit 1; P=$(cd "${LEAN_PACKAGE_DIR:-.lake/packages}" && 
 [ -f .out/Walk/Audit.olean ] || { echo "FAIL: run check.sh first"; exit 1; }
 F="-DrelaxedAutoImplicit=false -DmaxSynthPendingDepth=3"
 LM=; for d in "$P"/*/; do LM=$LM:$d.lake/build/lib/lean; done; LM=${LM#:}; O=.out/second; mkdir -p $O/ch $O/bad
-C="Walk.strictMonoOn_first_moment Walk.strictMonoOn_moment Walk.moment_eq_iff Walk.moment_bounds Walk.strictMonoOn_moment_norm Walk.strictMonoOn_moment_of_family Walk.isSymmSemigroup_compoundPoisson Walk.strictMonoOn_compoundPoisson Walk.symmetry_needed Walk.semigroup_needed"
+C="Walk.strictMonoOn_first_moment Walk.strictMonoOn_moment Walk.moment_eq_iff Walk.moment_bounds Walk.strictMonoOn_moment_norm Walk.strictMonoOn_moment_of_family Walk.isSymmSemigroup_compoundPoisson Walk.strictMonoOn_compoundPoisson Walk.symmetry_needed Walk.semigroup_needed Walk.moment_nat_sq Walk.concaveOn_moment Walk.first_moment_ge Walk.monotoneOn_moment_of_antitoneOn"
 sed 's|(h2 : p < 2)|(h2 : p < 3)|' Challenge.lean > $O/bad/Challenge.lean
 LEAN_PATH=$LM lean $F -o $O/ch/Challenge.olean Challenge.lean > /dev/null && LEAN_PATH=$LM lean $F -o $O/bad/Challenge.olean $O/bad/Challenge.lean > /dev/null &&
   LEAN_PATH=$PWD/$O/ch:$LM leanexport Challenge -- $C > $O/challenge.ndjson && LEAN_PATH=$PWD/$O/bad:$LM leanexport Challenge -- $C > $O/bad.ndjson &&

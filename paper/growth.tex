@@ -1,11 +1,11 @@
 \documentclass[11pt]{amsart}
-\usepackage[letterpaper,hmargin=1.05in,vmargin=.85in]{geometry}
+\usepackage[letterpaper,hmargin=1.05in,vmargin=.8in]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,amssymb,booktabs}
 \usepackage[expansion=false]{microtype}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={The first absolute moment of a symmetric Levy process grows at least like the square root of time},pdfauthor={Shrish Premkrishna}}
+\hypersetup{pdftitle={The normalized first absolute moment of a symmetric Levy process increases},pdfauthor={Shrish Premkrishna}}
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
 
 \newtheorem{theorem}{Theorem}[section]
@@ -23,7 +23,7 @@
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \renewcommand{\labelenumi}{(\roman{enumi})}
 
-\title[The first moment of a symmetric L\'evy process]{The first absolute moment of a symmetric L\'evy process\\ grows at least like the square root of time}
+\title[The normalized first moment of a symmetric L\'evy process]{The normalized first absolute moment\\ of a symmetric L\'evy process increases}
 \author{Shrish Premkrishna}
 \date{December 28, 2026}
 \subjclass[2020]{Primary 60G51; Secondary 60E07, 60E15, 68V20}
@@ -31,13 +31,13 @@
 
 \begin{document}
 \begin{abstract}
-Let $(Y_t)_{t>0}$ have independent stationary symmetric increments and $\E\abs{Y_1}<\infty$. We prove that $\E\abs{Y_t}/\sqrt t$ is strictly increasing in $t$ unless $Y$ is Gaussian, when it is constant. The same holds for $\E\abs{Y_t}^p/t^{p/2}$ with $1\le p<2$, and for the Euclidean norm in $\R^d$. For compound Poisson walks with a single jump size this is due to Kanter (1976) and Klass (1980) for $p=1$ and to Reeds (1980) for $0<p<2$. The proof cuts a Fourier integral along the levels of $\sqrt{\psi(s)}/s$, where $\psi$ is the characteristic exponent. Each level set is an additive semigroup, and one inequality for open additive semigroups of positive numbers suffices. The theorems, the corollary, the proposition and the two examples have been formally verified in Lean.
+Let $(Y_t)_{t\ge0}$ start at $0$ and have independent stationary symmetric increments, and let $\E\abs{Y_1}<\infty$. We prove that $\E\abs{Y_t}/\sqrt t$ is strictly increasing in $t$ unless $Y$ is Gaussian, when it is constant. The same holds for $\E\abs{Y_t}^p/t^{p/2}$ with $1\le p<2$ if $\E\abs{Y_1}^p<\infty$. The growth also holds for the Euclidean norm in $\R^d$, again for finite moments and unless $Y$ is Gaussian. For compound Poisson walks with a single jump size this is due to Kanter (1976) and Klass (1980) for $p=1$ and to Reeds (1980) for $0<p<2$. The proof cuts a Fourier integral along the levels of $\sqrt{\psi(s)}/s$, where $\psi$ is the characteristic exponent. The set below each level is an additive semigroup, and one inequality for open additive semigroups of positive numbers suffices. The theorems, the corollary, the proposition and the two examples have been formally verified in Lean.
 \end{abstract}
 \maketitle
 
 \section{Introduction}\label{sec:intro}
 
-For a random walk with variance $t$ at time $t$ the central limit theorem gives $\E\abs{Y_t}/\sqrt t\to\sqrt{2/\pi}$. Is the limit approached from below, and monotonically? For the continuous-time walk with jumps $\pm b$ at rate $\lambda$ the answer is known. With the modified Bessel functions $I_0$ and $I_1$ the quotient for $p=1$ is $b\sqrt\lambda\,e^{-\lambda}(I_0(\lambda)+I_1(\lambda))$, and by a lemma of Kanter~\cite[Lemma~4.5]{Kanter} from 1976 it does not decrease (see also Baricz and Pog\'any~\cite[Theorem~1(d)]{BaP}). Klass~\cite[Proposition~6]{Klass} proved in 1980 that it increases strictly, stated as the monotonicity of an integral, and used this for sharp lower bounds on $\E\abs{X_1+\dots+X_n}$. Reeds~\cite{Reeds} proved the growth of $\E\abs{Y_t}^p/t^{p/2}$ for all $0<p<2$, which Klass had conjectured. The proofs of Klass and Reeds use that $1-\cos bs$ is periodic. We prove the growth for all jump laws, and for all symmetric L\'evy processes, if $1\le p<2$. For $0<p<1$ our theorem does not contain that of Reeds, and we leave the case of several jump sizes open.
+For a random walk with variance $t$ at time $t$ the central limit theorem gives $\E\abs{Y_t}/\sqrt t\to\sqrt{2/\pi}$. Is the limit approached from below, and monotonically? For the continuous-time walk with jumps $\pm b$ at rate $1$ the answer is known. Here $Y_t/b$ is the difference of two independent Poisson variables with mean $t/2$. Its first absolute moment is a multiple of the Gini coefficient of the Poisson law, for which Vila and Saulo~\cite[Section~3.1]{VS} give a formula with the modified Bessel functions $I_0$ and~$I_1$. So the quotient for $p=1$ is $b\sqrt t\,e^{-t}(I_0(t)+I_1(t))$, and by a lemma of Kanter~\cite[Lemma~4.5]{Kanter} from 1976 it does not decrease (see also Baricz and Pog\'any~\cite[Theorem~1(d)]{BaP}). Klass~\cite[Proposition~6]{Klass} proved in 1980 that it increases strictly, stated as the monotonicity of an integral, and used this for sharp lower bounds on $\E\abs{X_1+\dots+X_n}$. Reeds~\cite{Reeds} proved the growth of $\E\abs{Y_t}^p/t^{p/2}$ for all $0<p<2$, which Klass had conjectured. The proofs of Klass and Reeds use that $1-\cos bs$ is periodic. We prove the growth for all symmetric L\'evy processes with $\E\abs{Y_1}^p<\infty$ if $1\le p<2$, and so for all symmetric jump laws with a finite $p$-th moment. For $0<p<1$ our theorem does not contain that of Reeds, and we leave the case of several jump sizes open.
 
 We state the results for the laws of $Y_t$. A \emph{symmetric semigroup} on $\R^d$ is a family $(\mu_t)_{t>0}$ of probability measures with $\mu_s*\mu_t=\mu_{s+t}$, each invariant under $x\mapsto-x$. No continuity in $t$ is assumed. We write $Y_t$ for a random variable with law $\mu_t$. We call a law Gaussian also if it is a point mass.
 
@@ -58,8 +58,22 @@ Under the assumptions of Theorem~\ref{thm:main}, if $\mu_1$ is not Gaussian and 
 \]
 \end{theorem}
 
-For $p=1$ every chord of the curve $\log t\mapsto\log\E\abs{Y_t}$ therefore has slope strictly between $\frac12$ and~$1$. Barndorff-Nielsen, Prause and Stelzer~\cite{BP,BS} studied this slope for the normal inverse Gaussian process, as an explanation of the exponents just above $\frac12$ that are seen in financial data.
+For $p=1$ and $\mu_1$ not Gaussian every chord of the curve $\log t\mapsto\log\E\abs{Y_t}$ therefore has slope strictly between $\frac12$ and~$1$. Barndorff-Nielsen, Prause and Stelzer~\cite{BP,BS} studied this slope for the normal inverse Gaussian process, as an explanation of the exponents just above $\frac12$ that are seen in financial data.
 
+\subsection*{What is elementary}
+Part of this does not need the lemmas of Section~\ref{sec:semigroups}. Let $\E e^{isY_t}=e^{-t\psi(s)}$ and $\E\abs{Y_1}^p<\infty$, where $0<p<2$. By~\eqref{eq:sub} below $\psi(ns)\le n^2\psi(s)$ for every integer $n\ge1$, and the substitution $s\mapsto ns$ in~\eqref{eq:moment} gives
+\begin{equation}\label{eq:integer}
+ \E\abs{Y_{n^2t}}^p\ge n^p\,\E\abs{Y_t}^p\qquad(t>0).
+\end{equation}
+By~\eqref{eq:moment} $\E\abs{Y_t}^p$ is also concave in~$t$. For $p=1$ these two facts give
+\begin{equation}\label{eq:constant}
+ \E\abs{Y_l}\ge\frac{2\sqrt2}3\sqrt{\frac lk}\;\E\abs{Y_k}\qquad(0<k\le l).
+\end{equation}
+Indeed, let $r=l/k$ and $n^2\le r<(n+1)^2$. Interpolation between the times $n^2k$ and $(n+1)^2k$ gives $\E\abs{Y_l}\ge c\,\E\abs{Y_k}$ with $c=(r+n(n+1))/(2n+1)$. Here $c\ge c_n\sqrt r$ with $c_n=2\sqrt{n(n+1)}/(2n+1)$, and $c_n$ is smallest for $n=1$. So growth at least like the square root of time, up to a constant, is elementary. The content of Theorem~\ref{thm:main} is the constant~$1$ at all ratios of the times, and the strict inequality.
+
+If $\psi(s)/s^2$ is nonincreasing in $s>0$, the substitution $s=u/\sqrt t$ in~\eqref{eq:moment} shows directly that $\E\abs{Y_t}^p/t^{p/2}$ does not decrease, for all $0<p<2$. An example is the symmetric normal inverse Gaussian process~\cite{BS}, with $\psi(s)=\delta(\sqrt{\alpha^2+s^2}-\alpha)$ and $\psi(s)/s^2=\delta/(\sqrt{\alpha^2+s^2}+\alpha)$.
+
+\subsection*{Further results}
 The basic example is the compound Poisson law. For a finite measure $\nu$ on $\R$ let $\Pi(\nu)=e^{-\nu(\R)}\sum_{n\ge0}\nu^{*n}/n!$.
 
 \begin{corollary}\label{cor:cp}
@@ -84,7 +98,7 @@ Let $X,X'$ be independent fair signs. Then $\E\abs{X+X'}=1<\sqrt2=\sqrt2\,\E\abs
 Let $\E e^{isY_t}=e^{-t\psi(s)}$. For $p=1$ the formula $\frac\pi2\abs a=\int_0^\infty(1-\cos as)s^{-2}ds$ turns the claim into a statement on $\int_0^\infty(1-e^{-t\psi(s)})s^{-2}ds$. We cut the integral along the levels $q$ of $\sqrt{\psi(s)}/s$. It is well known that $\sqrt\psi$ is subadditive (see~\cite{JKLS} and Lemma~\ref{lem:exponent}), and so each set $\{s>0:\sqrt{\psi(s)}<qs\}$ is closed under addition. It remains to show that the Gaussian mass of the complement of an open additive semigroup grows when the semigroup is dilated. This is Lemma~\ref{lem:slice}. It rests on Lemma~\ref{lem:kernel}, a form of the trapezoidal rule.
 
 \subsection*{Related work}
-Marcus and Rosi\'nski~\cite{MR} bound $\E\norm X$ for an infinitely divisible $X$ in a Hilbert space above and below by multiples of one functional of its L\'evy measure. For symmetric laws without Gaussian part their bounds imply the inequality $\E\abs{Y_l}\ge c\sqrt{l/k}\,\E\abs{Y_k}$ with $c=\frac15$. For compound Poisson laws their functional is a function that Klass had introduced \cite[Remark~1.3]{MR}, and Klass~\cite[Theorem~7]{Klass} had bounded $\E\abs{X_1+\dots+X_T}$ above and below by multiples of it, for i.i.d.\ $X_i$ with mean zero and an independent Poisson variable $T$ with integer mean. Braverman, Mallows and Shepp~\cite{BMS} showed that among symmetric laws only the Gaussian has $\E\abs{X_1+\dots+X_n}=\sqrt{2n/\pi}$ for all~$n$; without symmetry this fails, by a recent example of Lara Benitez~\cite{LB}. The metric $\sqrt{\psi(s-s')}$ was used by Jacob, Knopova, Landwehr and Schilling~\cite{JKLS} to describe transition densities. We have not found the growth for more than one jump size in the literature.
+Marcus and Rosi\'nski~\cite{MR} bound $\E\norm X$ for an infinitely divisible $X$ in a Hilbert space above and below by multiples of one functional of its L\'evy measure. For symmetric laws without Gaussian part the factors are $\frac14$ and $\frac54$, and this implies $\E\abs{Y_l}\ge c\sqrt{l/k}\,\E\abs{Y_k}$ with $c=\frac15$. That is less than the elementary constant in~\eqref{eq:constant}, but their result also covers laws that are not symmetric. For compound Poisson laws their functional is a function that Klass had introduced \cite[Remark~1.3]{MR}, and Klass~\cite[Theorem~7]{Klass} had bounded $\E\abs{X_1+\dots+X_T}$ above and below by multiples of it, for i.i.d.\ $X_i$ with mean zero and an independent Poisson variable $T$ with integer mean. Braverman, Mallows and Shepp~\cite{BMS} showed that among symmetric laws only the Gaussian has $\E\abs{X_1+\dots+X_n}=\sqrt{2n/\pi}$ for all~$n$; without symmetry this fails, by a recent example of Lara Benitez~\cite{LB}. Peligrad and Utev~\cite[Corollaries~2 and~3]{PU} characterized Brownian motion without symmetry. Let $1\le p<2$. If a process $X$ on $[0,1]$ with $X_0=0$ and independent increments satisfies $\E\abs{X_{s+t}-X_s}^p=t^{p/2}\,\E\abs W^p$ for a standard normal $W$ and all $0\le s\le s+t\le1$, it is a standard Brownian motion. If $X$ is a L\'evy process with $\E\abs{X_1}^p<\infty$ and $\liminf_n\E\abs{X_{t_n}}^p/t_n^{p/2}\ge\E\abs{X_1}^p$ for some sequence $t_n\to0$, it is a multiple of Brownian motion. The metric $\sqrt{\psi(s-s')}$ was used by Jacob, Knopova, Landwehr and Schilling~\cite{JKLS} to describe transition densities. We have not found the growth for general jump laws in the literature. For stable laws it follows from scaling.
 
 We do not know if $(\E\abs{X+Y})^2\ge(\E\abs X)^2+(\E\abs Y)^2$ for all independent symmetric compound Poisson variables $X$ and~$Y$. A numerical search in floating point, with integer jumps up to~$12$ at rates at most~$2$, found no counterexample.
 
@@ -240,9 +254,9 @@ Let $g$ be a standard Gaussian vector in $\R^d$. Then $\langle g,x\rangle$ has t
 
 \section{The formal proof}\label{sec:lean}
 
-Theorems~\ref{thm:main}, \ref{thm:bounds} and~\ref{thm:vector}, Corollary~\ref{cor:cp}, Proposition~\ref{prop:family} and both examples have been proven in Lean~4~\cite{Lean} (version 4.37.0-rc2) with the library mathlib~\cite{mathlib} (commit \texttt{0c200c9b54}). The files are at \url{https://github.com/ShrishPremkrishna/convolution-semigroup-growth}. The Lean proofs follow the text. They use only the standard axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The file \code{Challenge.lean} states ten of the theorems with mathlib alone. Two proof checkers independent of Lean's kernel, con-leche and nanoda, accepted these ten with everything they use, and the first also matched them with the statements of \code{Challenge.lean}.
+Theorems~\ref{thm:main}, \ref{thm:bounds} and~\ref{thm:vector}, Corollary~\ref{cor:cp}, Proposition~\ref{prop:family}, both examples and the statements under \emph{What is elementary} have been proven in Lean~4~\cite{Lean} (version 4.37.0-rc2) with the library mathlib~\cite{mathlib} (commit \texttt{0c200c9b54}). The files are at \url{https://github.com/ShrishPremkrishna/convolution-semigroup-growth}. The Lean proofs follow the text. They use only the standard axioms \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The file \code{Challenge.lean} states fourteen of the theorems with mathlib alone. Two proof checkers independent of Lean's kernel, con-leche and nanoda, accepted these fourteen with everything they use, and the first also matched them with the statements of \code{Challenge.lean}.
 
-Not formal are the decimal values in Example~\ref{ex:sym}, the constant $c=\frac15$ under Related work, the numerical search and the statements about the work of others. The names are:
+For the two examples \code{symmetry_needed} and \code{semigroup_needed} state that such laws exist; the laws of the text are the ones used in their proofs. Not formal are the decimal values in Example~\ref{ex:sym}, the constant $c=\frac15$ under Related work, the numerical search and the statements about the work of others. The names are:
 
 \begin{center}\footnotesize
 \begin{tabular}{ll}
@@ -256,6 +270,10 @@ Theorem~\ref{thm:bounds} & \code{moment_bounds}\\
 Corollary~\ref{cor:cp}, semigroup; growth & \code{isSymmSemigroup_compoundPoisson}; \code{strictMonoOn_compoundPoisson}\\
 Theorem~\ref{thm:vector}; Proposition~\ref{prop:family} & \code{strictMonoOn_moment_norm}; \code{strictMonoOn_moment_of_family}\\
 Examples~\ref{ex:sym}, \ref{ex:sign} & \code{symmetry_needed}, \code{integral_abs_centredPoisson}; \code{semigroup_needed}\\
+\eqref{eq:integer}; concavity in $t$ & \code{moment_nat_sq}; \code{concaveOn_moment}\\
+\eqref{eq:constant}; the interpolation & \code{first_moment_ge}; \code{sqrt_growth_of_concaveOn}\\
+$\psi(s)/s^2$ nonincreasing; the example & \code{monotoneOn_moment_of_antitoneOn}\\
+ & \code{antitoneOn_normalInverseGaussian}\\
 Lemma~\ref{lem:exponent} & \code{cf_eq_exp}, \code{continuous_expo}, \code{expo_nonneg}, \code{expo_neg}\\
  & \code{sqrt_expo_add_le}, \code{isGaussian_iff}\\
 Finite moments at all times & \code{lintegral_ne_top}\\
@@ -269,7 +287,7 @@ Lemmas~\ref{lem:kernel}; \ref{lem:slice} & \code{integral_ker_neg}; \code{slice_
 \section*{Note on AI assistance}
 AI systems found the proof, wrote the Lean formalization, searched the literature and wrote this paper (Anthropic Claude). No person has checked the arguments. The literature search of 28 December 2026 covered arXiv, OpenAlex, Crossref, Google Scholar, Zenodo, Hexagon, the AIRR catalogue, GitHub, the general web, and the citation lists of~\cite{Klass} and~\cite{Kanter}, mostly in English. Books were searched only by words, through Google Books and the Internet Archive: Sato; Feller, volume~II; Petrov (1975); Zolotarev on stable laws; Samorodnitsky and Taqqu; Kwapie\'n and Woyczy\'nski; Ledoux and Talagrand; de la Pe\~na and Gin\'e; Braverman; and Applebaum. We read only passages shown there, and no book as a whole. The books of Bertoin and Linde, Petrov's of 1995 and \emph{Peacocks and Associated Martingales} could not be searched. The search was not exhaustive.
 
-\begin{thebibliography}{99}\small
+\begin{thebibliography}{99}\footnotesize
 \bibitem{BaP} \'A. Baricz and T. K. Pog\'any, On a sum of modified Bessel functions, \emph{Mediterr. J. Math.} 11 (2014), 349--360, \href{https://arxiv.org/abs/1301.5429}{arXiv:1301.5429}.
 \bibitem{BP} O. E. Barndorff-Nielsen and K. Prause, Apparent scaling, \emph{Finance Stoch.} 5 (2001), 103--113.
 \bibitem{BS} O. E. Barndorff-Nielsen and R. Stelzer, Absolute moments of generalized hyperbolic distributions and approximate scaling of normal inverse Gaussian L\'evy processes, \emph{Scand. J. Statist.} 32 (2005), 617--637.
@@ -281,6 +299,8 @@ AI systems found the proof, wrote the Lean formalization, searched the literatur
 \bibitem{MR} M. B. Marcus and J. Rosi\'nski, $L^1$-norm of infinitely divisible random vectors and certain stochastic integrals, \emph{Electron. Comm. Probab.} 6 (2001), 15--29.
 \bibitem{mathlib} The mathlib Community, The Lean mathematical library, in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, 2020, 367--381.
 \bibitem{Lean} L. de Moura and S. Ullrich, The Lean 4 theorem prover and programming language, in \emph{Automated Deduction -- CADE 28}, Lecture Notes in Comput. Sci. 12699, Springer, 2021, 625--635.
+\bibitem{PU} M. Peligrad and S. Utev, Another approach to Brownian motion, \emph{Stochastic Process. Appl.} 116 (2006), 279--292, \href{https://arxiv.org/abs/math/0510513}{arXiv:math/0510513}.
 \bibitem{Reeds} J. Reeds, Monotonicity of an integral of M. Klass, \emph{Ann. Probab.} 8 (1980), 368--371.
+\bibitem{VS} R. Vila and H. Saulo, On the bias of the Gini estimator: Poisson and geometric cases, a characterization of the gamma family, and unbiasedness under gamma distributions, \emph{Stat. Methods Appl.} (2026), \href{https://arxiv.org/abs/2512.14983v2}{arXiv:2512.14983v2}.
 \end{thebibliography}
 \end{document}
